@@ -1,0 +1,421 @@
+ .........................................
+****First stage****  Read each file, examine the values inside it, and perform initial processing.
+ **First section : telemetry
+      1- I read a CSV file named "PdM_telemetry.csv" from the dataset folder and stored it in a DataFrame called telemetry.
+      2- I checked the shape of the DataFrame telemetry and it has 876,100 rows and 6 columns.      
+      3-I used the info() function to display a summary of the DataFrame, such as the number of rows, column names, non-null counts, and data types for each column
+        I noticed that the column review_date is stored as text (object) instead of as a date (datetime).
+      4-I converted the review_date column from text (object) to a date/time (datetime).
+      5-I used isnull().sum() to count the number of missing (NaN) values in each column of the DataFrame.
+        I observed that the check showed there are no missing (NaN) values in the DataFrame, with zero in all columns.
+      6-I used describe() to generate descriptive statistics for the numeric columns, such as mean, standard deviation, minimum, maximum, and the 25%, 50%, and 75% percentiles.
+      7-I defined a function detect_outliers_iqr that uses the IQR (Interquartile Range) method to detect outliers in a given column.
+        Then I looped through the columns (voltage, flow_rate, water_pressure, filter_vibration), and for each column it prints:
+          The number of outliers.
+          The acceptable value range (Lower bound – Upper bound).
+          The percentage of outliers relative to the total dataset.
+      The results were :
+         voltage: 7466 outliers, acceptable range [129.26 – 212.05], about 0.85% of data.
+         flow_rate: 8568 outliers, acceptable range [307.50 – 586.98], about 0.98% of data.
+         water_pressure: 15587 outliers, acceptable range [72.41 – 128.64], about 1.78% of data.
+         filter_vibration: 11111 outliers, acceptable range [26.27 – 54.30], about 1.27% of data.
+      8-For each machine (machineID), it calculates the median of the target column (target_col).
+        Replaces any outlier (below lower_bound or above upper_bound) with the same median.
+        In this method I treat both columns(voltage  -- flow_rate)
+      9-detect_outliers_iqr → detects outliers using IQR and returns the mask and bounds.
+        contextual_imputation → for each machine:
+        identifies outliers,
+        uses non-outlier values as reference((voltage  -- flow_rate))
+        for each outlier, finds the nearest neighbor based on feature_cols,
+        replaces the outlier with the target value of the closest normal data point.
+        In this method I treat both columns(water_pressure  -- filter_vibration)
+      10-Outliers checked after processing We note that:
+      voltage → 1125 outliers (0.13%), acceptable range 130.00–211.20
+      flow_rate → 1351 outliers (0.15%), acceptable range 311.13–583.99
+      water_pressure → 1838 outliers (0.21%), acceptable range 72.82–127.82
+      filter_vibration → 1072 outliers (0.12%), acceptable range 26.42–54.03
+**second section : errors
+      1- I read a CSV file named "PdM_errors.csv" from the dataset folder and stored it in a DataFrame called errors.
+      2- I checked the shape of the DataFrame errors and it has 3,919 rows and 3 columns.      
+      3-I used the info() function to display a summary of the DataFrame, such as the number of rows, column names, non-null counts, and data types for each column
+        I noticed that the column error_date  is stored as text (object) instead of as a date (datetime).
+        I noticed that the column errorID  is stored as text (object) instead of as a category.
+      4-I converted the error_date  column from text (object) to a date/time (datetime).
+        I converted the errorID  column from text (object) to a category.
+      5-I used isnull().sum() to count the number of missing (NaN) values in each column of the DataFrame.
+        I observed that the check showed there are no missing (NaN) values in the DataFrame, with zero in all columns.
+      6-In this table I did not deal with extreme values because it consists of three columns:
+       the date, which is within the expected time period
+       the machineID, and the error type, and there cannot be extreme values in them.
+**third section : failures
+      1- I read a CSV file named "PdM_failures.csv" from the dataset folder and stored it in a DataFrame called failures.
+      2- I checked the shape of the DataFrame failures and it has 761 rows and 3 columns.      
+      3-I used the info() function to display a summary of the DataFrame, such as the number of rows, column names, non-null counts, and data types for each column
+        I noticed that the column failures_date  is stored as text (object) instead of as a date (datetime).
+        I noticed that the column failure  is stored as text (object) instead of as a category.
+      4-I converted the failures_date  column from text (object) to a date/time (datetime).
+        I converted the failure  column from text (object) to a category.
+      5-I used isnull().sum() to count the number of missing (NaN) values in each column of the DataFrame.
+        I observed that the check showed there are no missing (NaN) values in the DataFrame, with zero in all columns.
+      6-In this table I did not deal with extreme values because it consists of three columns:
+       the date, which is within the expected time period
+      the machineID, and the failure, and there cannot be extreme values in them.
+**Fourth section : maintenance
+      1- I read a CSV file named "PdM_maint.csv" from the dataset folder and stored it in a DataFrame called maintenance.
+      2- I checked the shape of the DataFrame maintenance and it has 3286 rows and 3 columns.      
+      3-I used the info() function to display a summary of the DataFrame, such as the number of rows, column names, non-null counts, and data types for each column
+        I noticed that the column maintenance_date  is stored as text (object) instead of as a date (datetime).
+        I noticed that the column comp  is stored as text (object) instead of as a category.
+      4-I converted the maintenance_date  column from text (object) to a date/time (datetime).
+        I converted the comp  column from text (object) to a category.
+      5-I used isnull().sum() to count the number of missing (NaN) values in each column of the DataFrame.
+        I observed that the check showed there are no missing (NaN) values in the DataFrame, with zero in all columns.
+      6-In this table I did not deal with extreme values because it consists of three columns:
+       the date, which is within the expected time period
+      the machineID, and the comp, and there cannot be extreme values in them.
+**Section Five : maintenance
+      1- I read a CSV file named "PdM_machines.csv" from the dataset folder and stored it in a DataFrame called machines.
+      2- I checked the shape of the DataFrame machines and it has 100 rows and 3 columns.      
+      3-I used the info() function to display a summary of the DataFrame, such as the number of rows, column names, non-null counts, and data types for each column
+        I noticed that the column model  is stored as text (object) instead of as a category.
+      4-I converted the model  column from text (object) to a category.
+      5-I used isnull().sum() to count the number of missing (NaN) values in each column of the DataFrame.
+        I observed that the check showed there are no missing (NaN) values in the DataFrame, with zero in all columns.
+      6-You do not need to check extreme values because the filter, its age and model are correct and verified information.
+                          -------------------------------------
+****second stage****  merge
+1- Convert the errors table to multi-hot
+2- Integration with telemetry
+3- Handling empty values
+5- I have a column is_error = 1 if there is any error, 0 if not.
+
+
+
+Convert failures table to multi-hot
+Rename columns
+      The failure columns for each component are now named in line with the rest of the dataset (component1..component4).
+Add failure indicator column (is_failure)
+Calculate the number of parts affected by each failure.
+Merge failures with kirby_telemetry
+Handling empty values ​​in failure columns
+
+
+........................................................................
+****second stage****  merge
+      1-I made a copy of telemetry and named the new version kirby_telemetry
+ **First section : telemetry + errors 
+      1-Merge telemetry data with errors to attach the error ID for each machine per day, keeping all telemetry records.
+        We notice that the data dimensions are now 876403 rows × 7 columns.
+          The extra column is the error column.
+          The reason for the extra lines is that in the error table there is more than one error that occurred on the same device at the same time.
+      2-after the merge checked if there were any nan values and it came out that there were. 
+      This is normal, and the reason is that out of 876,403 lines, I only have 3,919 lines that contain an error.
+      But I postponed processing it until the end of the merge in order to process all the values together.
+**second section : kirby_telemetry + machines
+      1-The merge adds all the columns from machines to kirby_telemetry matching on machineID
+        The added columns are: model and age 
+**third section : 
+      1-merges the maintenance table with the failures table based on machineID, maintenance_date, and component (comp).
+       After merging, it selects only the rows where no failure is recorded (failure is NaN). 
+       The result shows maintenance actions that do not match any recorded failure.
+      2-I added a new column type in the kirby_telemetry table to classify the source of each row:
+        If failure has a value → 'Malfunction'
+        If comp has a value → 'Periodic_maintenance'
+        If errorID has a value → 'error'
+        Otherwise → 'telemetry'
+      3-I added a new column Device_status in the kirby_telemetry table to define the machine status:
+        If failure or comp has a value → 'Malfunction'
+        If errorID has a value → 'warning'
+        Otherwise → 'work'
+****third stage**** Feature Engineering  
+      1-year → year extracted from review_date
+      2-month → month extracted from review_date
+      3-day → month extracted from review_date
+      4-hour → month extracted from review_date
+      5-The code adds a season column based on the month number.
+      6-adds a day period column based on the hour of the day
+      7-extracts extra day-related features from the date:
+        day_of_week → day of the week (0=Monday … 6=Sunday).
+        is_weekend → 1 if Saturday or Sunday, 0 otherwise.
+        day_of_year → day number in the year (1–365, 366 for leap years).
+      8-:This code calculates time-based features for the voltage column for each machine
+        voltage_pct_change_last → percent change from the previous reading for each machine.
+        voltage_rolling_avg_3 → 3-reading rolling average for each machine.
+        voltage_rolling_std_dev_3 → 3-reading rolling standard deviation for each machine, with NaN values filled with 0.
+      9-This code calculates time-based features for the flow_rate column for each machine:
+        flow_rate_diff → difference from the previous reading for each machine (NaNs filled with 0).
+        flow_rate_dev_from_mean → deviation from the mean flow_rate per machine.
+        flow_rate_rolling_mean_3 → 3-reading rolling average for each machine.
+        flow_rate_rolling_std_3 → 3-reading rolling standard deviation for each machine, with NaN values filled with 0.
+      10-Same thing as before but for (water_pressure  -  filter_vibration )
+      11-Add a new column that classifies the device type as new (less than 5 years), medium (less than 15 years), and old (more than 15 years).
+      12-Number of parts replaced per device
+      13-Number of parts replaced for each device in the last month only
+      14-Calculates the number of days since the last failure and warning for each device separately
+****Fourth stage**** Handling outliers and nulls value
+       1-I processed the missing values in column errorID by substituting NoError.
+       2-I processed the missing values in column comp by substituting NoComp.
+       3- Process non-existent remaining values by replacing them with 0.
+       4-Outliers checked after processing We note that:
+       voltage_pct_change_last → 8101 outliers (0.92%), acceptable range -0.33–0.33
+       voltage_rolling_avg_3 → 8819 outliers (1.01%), acceptable range 146.74–194.31
+       voltage_rolling_std_dev_3 → 6284 outliers (0.72%), acceptable range -6.14–31.28
+       flow_rate_rolling_mean_3 → 11694 outliers (1.33%), acceptable range 367.97–527.95
+       flow_rate_rolling_std_3 → 6227 outliers (0.71%), acceptable range -20.45–104.67
+       water_pressure_rolling_mean_3 → 12890 outliers (1.47%), acceptable range 84.33–116.22
+       water_pressure_rolling_std_3 → 6535 outliers (0.75%), acceptable range -4.19–21.22
+       filter_vibration_rolling_std_3 → 6600 outliers (0.75%), acceptable range -2.08–10.55
+       filter_vibration_rolling_mean_3 → 14147 outliers (1.61%), acceptable range 32.19–48.17
+       5- knn for (voltage_rolling_avg_3-voltage_rolling_std_dev_3
+                  flow_rate_rolling_mean_3-flow_rate_rolling_std_3
+                   filter_vibration_rolling_mean_3-filter_vibration_rolling_std_3
+                   water_pressure_rolling_mean_3-water_pressure_rolling_std_3)
+       6-median for ('voltage_pct_change_last','flow_rate_diff','water_pressure_diff','filter_vibration_diff')
+       7-after handling:
+       filter_vibration_rolling_std_3 → 714 outliers (0.08%), acceptable range -2.04–10.46
+       filter_vibration_rolling_mean_3 → 1636 outliers (0.19%), acceptable range 32.29–47.96
+       water_pressure_rolling_mean_3 → 1181 outliers (0.13%), acceptable range 84.52–115.84
+       water_pressure_rolling_std_3 → 672 outliers (0.08%), acceptable range -4.11–21.02
+       flow_rate_rolling_std_3 → 441 outliers (0.05%), acceptable range -20.15–104.04
+       flow_rate_rolling_mean_3 → 686 outliers (0.08%), acceptable range 368.80–527.37
+       voltage_rolling_avg_3 → 486 outliers (0.06%), acceptable range 146.89–194.11
+       voltage_rolling_std_dev_3 → 449 outliers (0.05%), acceptable range -6.04–31.09
+       voltage_pct_change_last → 1490 outliers (0.17%), acceptable range -0.32–0.32
+       flow_rate_diff → 538 outliers (0.06%), acceptable range -185.40–185.38
+       water_pressure_diff → 609 outliers (0.07%), acceptable range -37.43–37.42
+       filter_vibration_diff → 636 outliers (0.07%), acceptable range -18.64–18.64
+****five stage**** sampled
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+.........................
+شغلات لسا بدي اعملا
+بالاول حلول عدم التوازن عندي 
+
+Oversampling (تكرار أو توليد عينات للفئة النادرة)
+مثال:
+
+SMOTE: يولد عينات اصطناعية للفئة النادرة عن طريق interpolation بين العينات القريبة.
+
+المميزات
+
+يزيد عدد العينات النادرة بدون فقد بيانات الفئة الرئيسية.
+
+يحسن قدرة النموذج على التعرف على الأعطال النادرة.
+
+سهل التنفيذ مع sklearn أو imbalanced-learn.
+
+العيوب
+
+يمكن أن يسبب overfitting إذا البيانات الأصلية قليلة جدًا.
+
+توليد عينات اصطناعية قد لا تعكس الواقع بدقة تامة.
+
+2️⃣ Undersampling (تقليل عينات الفئة الأكثر عددًا)
+مثال:
+
+أخذ subset من الفئة الرئيسية لتقريب العدد للفئة النادرة.
+
+المميزات
+
+يقلل حجم البيانات → تدريب أسرع.
+
+يوازن الفئات بشكل طبيعي.
+
+العيوب
+
+فقدان معلومات مهمة من الفئة الرئيسية → قد يقلل أداء النموذج.
+
+ليس مناسب لو كانت البيانات النادرة جدًا قليلة.
+
+3️⃣ تعديل الخسارة (Class Weights)
+مثال:
+
+في RandomForest أو XGBoost أو LogisticRegression، تضيف وزن أكبر للفئة النادرة.
+
+RandomForestClassifier(class_weight='balanced')
+XGBClassifier(scale_pos_weight=ratio_of_neg_to_pos)
+
+المميزات
+
+لا تحتاج لتغيير عدد العينات.
+
+يحافظ على كل البيانات الأصلية.
+
+سهل التنفيذ.
+
+العيوب
+
+أحيانًا يحتاج تجربة دقيقة للأوزان للحصول على أفضل أداء.
+
+لا يعالج مشكلة ندرة العينات بشكل مباشر، فقط يعطي اهتمام أكبر للفئة النادرة.
+...................
+'voltage_pct_change_last', 'voltage_rolling_avg_3',
+       'voltage_rolling_std_dev_3', 'flow_rate_diff',
+       'flow_rate_dev_from_mean', 'flow_rate_rolling_mean_3',
+       'flow_rate_rolling_std_3', 'water_pressure_diff',
+       'water_pressure_dev_from_mean', 'water_pressure_rolling_mean_3',
+       'water_pressure_rolling_std_3', 'filter_vibration_diff',
+       'filter_vibration_dev_from_mean', 'filter_vibration_rolling_mean_3',
+       'filter_vibration_rolling_std_3',
+
+
+       .............
+       Features من Errors
+
+عدد الأخطاء الأخيرة لكل نوع:
+
+n_error_A_last_24h, n_error_B_last_24h, …
+
+مجموع الأخطاء الأخيرة:
+
+total_errors_last_24h
+
+مؤشر حدوث أي خطأ:
+
+any_error_last_24h = 1 إذا حصل أي خطأ، 0 إذا لا
+
+تغير الأخطاء:
+
+delta_errors_last_24h = الفرق بين عدد الأخطاء في آخر 24 ساعة والـ 24 ساعة السابقة
+..............................
+2️⃣ Features من Maintenance / Failures
+
+أيام منذ آخر صيانة لكل قطعة:
+
+days_since_last_maintenance_component1, …
+
+أيام منذ آخر فشل للماكينة:
+
+days_since_last_failure
+
+عدد الصيانات أو الاستبدالات السابقة لكل قطعة خلال فترة معينة:
+
+n_replacements_last_90d_component1, …
+
+مؤشر إذا كانت الصيانة دورية:
+
+is_scheduled_maintenance_next_week (إذا عندك جدول صيانة معروف)
+..........................
+Features مشتقة من القطع نفسها
+
+الحالة الحالية لكل قطعة:
+
+component1_status, … (0/1 حسب الحاجة للصيانة أو تم استبدالها مؤخرًا)
+
+الأيام منذ آخر استبدال لكل قطعة:
+
+days_since_last_replacement_component1, …
+................
+Features زمنية عامة
+
+اليوم من الأسبوع أو الشهر:
+
+بعض الصيانات قد تكون مرتبطة بأيام معينة أو أوقات ذروة.
+
+ساعة القراءة:
+
+إذا كانت الصيانة غالبًا خلال ساعات معينة من اليوم.
+
+تسلسل القراءة:
+
+reading_index_per_machine = ترتيب القراءة لكل ماكينة، مفيد لـ LSTM.
+............
+| نوع الـ Feature             | الأعمدة                                                                                                                     | الهدف / التفاصيل                                                |
+| --------------------------- | --------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------- |
+| **Telemetry لحظي**          | voltage, flow\_rate, water\_pressure, filter\_vibration                                                                     | القيم الحالية لكل قراءة                                         |
+| **التغير اللحظي**           | voltage\_pct\_change\_last, flow\_rate\_diff, water\_pressure\_diff, filter\_vibration\_diff                                | الفرق بين القراءة الحالية والسابقة                              |
+| **الانحراف عن المتوسط**     | voltage\_dev\_from\_mean, flow\_rate\_dev\_from\_mean, water\_pressure\_dev\_from\_mean, filter\_vibration\_dev\_from\_mean | هل القيم خارجة عن الطبيعي للماكينة                              |
+| **Rolling statistics**      | voltage\_rolling\_avg\_3, voltage\_rolling\_std\_dev\_3, … لكل sensor                                                       | الاتجاهات قصيرة المدى وتقليل الضوضاء                            |
+| **Errors**                  | n\_error\_A\_last\_24h, n\_error\_B\_last\_24h, total\_errors\_last\_24h, any\_error\_last\_24h                             | عدد ونوع الأخطاء الأخيرة، مؤشرات حدوث الأخطاء                   |
+| **Maintenance / Failures**  | days\_since\_last\_maintenance\_component1..4, days\_since\_last\_failure, n\_replacements\_last\_90d\_componentX           | تاريخ آخر صيانة/استبدال، تاريخ آخر فشل، عدد الاستبدالات السابقة |
+| **Components status**       | component1\_status..4, days\_since\_last\_replacement\_componentX                                                           | حالة القطعة حاليًا، أيام منذ آخر استبدال                        |
+| **Machine info**            | age, model (one-hot)                                                                                                        | خصائص الماكينة                                                  |
+| **Time features**           | day\_of\_week, hour\_of\_day, reading\_index\_per\_machine                                                                  | مؤشرات زمنية لتسلسل القراءات                                    |
+| **Target - Regression**     | days\_until\_next\_maintenance                                                                                              | عدد الأيام حتى الصيانة القادمة                                  |
+| **Target - Classification** | component\_to\_replace                                                                                                      | أي قطعة ستستبدل في الصيانة القادمة                              |
+...................
+Input Sequence للـ LSTM
+
+لكل ماكينة، نأخذ سلسلة من الـ readings (مثلاً آخر N قراءة، مثل 24 ساعة أو أكثر).
+
+Features لكل قراءة في الـ sequence:
+
+Telemetry: voltage, flow_rate, water_pressure, filter_vibration
+
+التغيرات: voltage_pct_change_last, flow_rate_diff, ...
+
+Rolling stats: voltage_rolling_avg_3, voltage_rolling_std_dev_3, ...
+
+Errors: n_error_X_last_24h, any_error_last_24h
+
+Maintenance / Failures: days_since_last_maintenance_componentX, days_since_last_failure
+
+Components status: componentX_status, days_since_last_replacement_componentX
+
+Machine info: age, model_one_hot
+
+Time features: day_of_week, hour_of_day, reading_index_per_machine
+
+Output: لكل sequence، المودل يتنبأ بالـ targets للقراءة التالية (أو عدة خطوات قادمة):
+
+days_until_next_maintenance → regression
+
+component_to_replace → classification
+
+2️⃣ الشكل العام للبيانات
+[Sequence of N readings per machine] --> LSTM --> Dense layers --> Outputs:
+                                                                |--> days_until_next_maintenance
+                                                                |--> component_to_replace
+
+
+كل قراءة في الـ sequence تحتوي على كل الـ features السابقة.
+
+المودل يتعلم من التتابع الزمني للقيم كيف تتغير مؤشرات الماكينة قبل الصيانة.
+
+يمكنك استخدام sliding window لكل ماكينة لتوليد sequences متعددة لكل فترة زمنية.
+
+3️⃣ خطوات العمل العملية
+
+ترتيب البيانات حسب machineID وreview_date.
+
+حساب كل الـ features التاريخية (diff, rolling, errors, maintenance).
+
+تقسيم البيانات sequences لكل ماكينة (مثلاً N=24 قراءات).
+
+بناء مودل LSTM مع output مزدوج: regression + classification.
+
+تدريب المودل وتقييمه باستخدام temporal split (مثلاً أول 10 أشهر تدريب، شهر validation، شهر test).
+
+
+
+
+
+
+
+
+
+------------------
+عدد القطعة المستبدلة اخر 30 يوم
