@@ -1,0 +1,69 @@
+{
+	"info": {
+		"_postman_id": "d80f9b4e-5cfe-4b02-b583-579cccab6479",
+		"name": "Kirby Smart",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+		"_exporter_id": "30954833"
+	},
+	"item": [
+		{
+			"name": "Auth",
+			"item": [
+				{
+					"name": "admin",
+					"item": []
+				},
+				{
+					"name": "user",
+					"item": []
+				},
+				{
+					"name": "both",
+					"item": []
+				}
+			],
+			"auth": {
+				"type": "noauth"
+			},
+			"event": [
+				{
+					"listen": "prerequest",
+					"script": {
+						"type": "text/javascript",
+						"packages": {},
+						"exec": [
+							""
+						]
+					}
+				},
+				{
+					"listen": "test",
+					"script": {
+						"type": "text/javascript",
+						"packages": {},
+						"exec": [
+							""
+						]
+					}
+				}
+			]
+		},
+		{
+			"name": "Product",
+			"item": [
+				{
+					"name": "admin",
+					"item": []
+				},
+				{
+					"name": "user",
+					"item": []
+				},
+				{
+					"name": "both",
+					"item": []
+				}
+			]
+		}
+	]
+}

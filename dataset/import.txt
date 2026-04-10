@@ -1,0 +1,5 @@
+python manage.py import_filters ../dataset/PdM_machines.csv
+python manage.py import_routine ../dataset/PdM_telemetry.csv --batch 20000 --decimals 4
+python manage.py import_maint ../dataset/PdM_maint.csv
+python manage.py import_failures ../dataset/PdM_failures.csv
+python manage.py import_errors ../dataset/PdM_errors.csv
